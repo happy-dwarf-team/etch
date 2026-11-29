@@ -1479,12 +1479,17 @@ snapshot and stay open for the offline outline or their rest (v3.md, section
       ones, and the rule of point 16 does not hold: the warning, the hover
       and the user docs drop it and say how `position` moves such
       particles. The cluster those runs saw stood at Trier's city and came
-      and went with the world-space subsystem: most likely it was that
-      subsystem's tiles in an effect at the pdxparticle
-      `devastation_smoke_particle` (scale 3.5), whose scale grows the tiles
-      and their spread (item 1). The later runs had no effect at that
-      scale and no cluster. The preview now swaps a subsystem's `x` and
-      `z` as the game does. A `position` without keys, `{ 2911 40 1483 }`,
+      and went with the world-space subsystem. It was that subsystem's
+      tiles in an effect at the pdxparticle `devastation_smoke_particle`
+      (scale 3.5), whose scale grows the tiles and their spread (item 1):
+      vanilla's city entities start it in the states `devastation_4` and
+      `devastation_5`, and `siege_smoke_particle` in the others. The later
+      runs had every smoke effect at scale 1 and no cluster. The lab's run
+      `e631-s30b` (29 November 2026) gave Trier `add_devastation = 100`
+      from a console script: the effect at Trier's city went to scale 3.5
+      and the cluster came back, with W alone as well, and not with the
+      `local_space` subsystem alone. The preview now swaps a subsystem's
+      `x` and `z` as the game does. A `position` without keys, `{ 2911 40 1483 }`,
       made the game log `Unexpected token: 2911` and load none of the
       particle; the extension now warns on it.
 
