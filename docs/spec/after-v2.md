@@ -1047,35 +1047,6 @@ refresh goes out with a 2.x release (v3.md section 7).
   amount the game reads from the map at the mesh's place taken from a Snow
   slider instead. Not drawn: the map's fog of war and distance fog.
 
-## Open issues
-
-From the first coverage survey ([v3.md](v3.md), section 5):
-[etch#253](https://github.com/happy-dwarf-team/etch/issues/253) (what the
-game's code moves),
-[etch#254](https://github.com/happy-dwarf-team/etch/issues/254) (the military
-tab),
-[etch#255](https://github.com/happy-dwarf-team/etch/issues/255) (a snapshot
-without a profile),
-[etch#256](https://github.com/happy-dwarf-team/etch/issues/256) (widgets from
-other definitions, code-set sprites),
-[etch#257](https://github.com/happy-dwarf-team/etch/issues/257) (profiles
-against the snapshot) and
-[etch#258](https://github.com/happy-dwarf-team/etch/issues/258) (the survey's
-next run), and after the first fixes
-[etch#264](https://github.com/happy-dwarf-team/etch/issues/264) (text boxes
-that break their lines elsewhere, in part done by etch#266). etch#255 is done;
-etch#253, etch#254, etch#256 and etch#257 are done for the preview drawn from a
-snapshot and stay open for the offline outline or their rest (v3.md, section
-5).
-
-## Open points
-
-- **Other windows the game's code places.** List entries a profile does not
-  name still draw alone, at the `position` of their window, which for some is
-  off the screen (`reorg_entry`, `DeclareWarDialog_enemyentry`): in vanilla 14
-  of 688 definitions that draw show nothing at 1920×1080, in Anbennar 24 of 805,
-  before the mechanics. Each needs its host, as the mechanics have theirs.
-  `countrygovernmentview` itself has no choice of mechanic in `View ▾`.
 - **Particles in the entity preview**
   ([etch#631](https://github.com/happy-dwarf-team/etch/issues/631),
   research on `research/particles`, now in the team's private archive,
@@ -1085,9 +1056,13 @@ snapshot and stay open for the offline outline or their rest (v3.md, section
   `subsystem`s emit camera-facing quads that `gfx/FX/particle.shader` draws
   with one of three blend effects. The readers' keys, value syntax and log
   lines are known from the game's code; the per-frame maths (variation,
-  curve order, forces, turbulence, sprite-sheet tiles, depth) is not.
-  **Decision:** the preview does not draw particles yet, and does not draw
-  them as game-faithful until that maths is read. The next steps, in order:
+  curve order, forces, turbulence, sprite-sheet tiles, depth) was not then.
+  **Decision** (22 November 2026): the preview does not draw particles until
+  that maths is read. The steps below read it and made the preview draw
+  them; all are done, and etch#631 was closed on 29 November 2026. What the
+  preview still draws differently is listed in the user docs' entity page
+  (`docs/user/textures-and-meshes/entities.md`, "Differences from the
+  game"). The steps, in order:
   1. Read particle definitions into the index: `pdxparticle` types from the
      playset's `.gfx` files, events resolved through them (which ends the
      false "no particle" problems of `devastation_smoke_particle` and
@@ -1493,8 +1468,35 @@ snapshot and stay open for the offline outline or their rest (v3.md, section
       made the game log `Unexpected token: 2911` and load none of the
       particle; the extension now warns on it.
 
-Small unknowns, none worth an issue yet.
+## Open issues
 
+From the first coverage survey ([v3.md](v3.md), section 5):
+[etch#253](https://github.com/happy-dwarf-team/etch/issues/253) (what the
+game's code moves),
+[etch#254](https://github.com/happy-dwarf-team/etch/issues/254) (the military
+tab),
+[etch#255](https://github.com/happy-dwarf-team/etch/issues/255) (a snapshot
+without a profile),
+[etch#256](https://github.com/happy-dwarf-team/etch/issues/256) (widgets from
+other definitions, code-set sprites),
+[etch#257](https://github.com/happy-dwarf-team/etch/issues/257) (profiles
+against the snapshot) and
+[etch#258](https://github.com/happy-dwarf-team/etch/issues/258) (the survey's
+next run), and after the first fixes
+[etch#264](https://github.com/happy-dwarf-team/etch/issues/264) (text boxes
+that break their lines elsewhere, in part done by etch#266). etch#255 is done;
+etch#253, etch#254, etch#256 and etch#257 are done for the preview drawn from a
+snapshot and stay open for the offline outline or their rest (v3.md, section
+5).
+
+## Open points
+
+- **Other windows the game's code places.** List entries a profile does not
+  name still draw alone, at the `position` of their window, which for some is
+  off the screen (`reorg_entry`, `DeclareWarDialog_enemyentry`): in vanilla 14
+  of 688 definitions that draw show nothing at 1920×1080, in Anbennar 24 of 805,
+  before the mechanics. Each needs its host, as the mechanics have theirs.
+  `countrygovernmentview` itself has no choice of mechanic in `View ▾`.
 ### Live game and pick mode
 
 From section 17 of the v2 specification until 2.0.0, with what the release
