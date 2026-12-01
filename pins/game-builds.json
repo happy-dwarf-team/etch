@@ -8,9 +8,9 @@
     {
       "id": "anvil",
       "name": "Anvil",
-      "tag": "v1.27.0",
-      "url": "https://github.com/happy-dwarf-team/anvil/releases/download/v1.27.0/anvil-windows-x64.zip",
-      "sha256": "4AC7A810F4226D405B50133CAC83F7253FE541E0CCBA887748017603C9B8A29A",
+      "tag": "v1.28.0",
+      "url": "https://github.com/happy-dwarf-team/anvil/releases/download/v1.28.0/anvil-windows-x64.zip",
+      "sha256": "21886F7253828E92DCFD7D3399B3F0BD7F313AF9D9ED848D085C5A2267FEB724",
       "files": [
         "version.dll",
         "anvil/anvil.toml",
