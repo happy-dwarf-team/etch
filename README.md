@@ -25,10 +25,8 @@ Install it from the [VS Code Marketplace](https://marketplace.visualstudio.com/i
   window's texts and states into the preview, and Run selection runs the selected script in the
   game.
 
-Precision is measured against the game, not claimed: the precision corpus covers vanilla and
-Anbennar at seven resolutions from 1280×720 to 3440×1440, and Proper 2K UI Enhanced at the two it
-is made for. The preview also offers 3840×2160, not yet measured. The
-[coverage survey](docs/coverage-results.md) has the share of widgets that match.
+How close the preview is to the game, and at which screen sizes that was measured:
+[Accuracy](docs/user/about/accuracy.md).
 
 ## Requirements
 
@@ -44,18 +42,16 @@ Etch 2 replaced 1.x's game host with the live game. To stay on 1.0.x, see
 - [User docs](docs/user/README.md), published on [etch.happydwarf.dev/docs](https://etch.happydwarf.dev/docs/);
   the [stores' overview](packages/extension/README.md) is the short version.
 - [CHANGELOG.md](CHANGELOG.md): what each release changed.
-- Specifications: [v1](docs/spec/v1.md) (1.x, frozen at 1.0.0), [v2](docs/spec/v2.md) (2.x,
-  frozen at 2.0.0) and [after v2](docs/spec/after-v2.md) for later work. Decisions are in
-  [docs/adr](docs/adr) and the wayfinder maps in the issues (label `wayfinder:map`).
-- [GLOSSARY.md](GLOSSARY.md): the terms used in the issues.
-- [CONTRIBUTING.md](CONTRIBUTING.md): how to build and test Etch and its Anvil plugin.
+- [CONTRIBUTING.md](CONTRIBUTING.md): how to build and test Etch and its Anvil plugin. The design
+  is in [docs/spec](docs/spec), the decisions in [docs/adr](docs/adr), the terms in
+  [GLOSSARY.md](GLOSSARY.md).
 
 ## Built on Anvil
 
 The live game runs on [Anvil](https://anvil.happydwarf.dev/), the team's plugin loader for EU4,
 with [Bellows](https://anvil.happydwarf.dev/plugins/bellows/) for a faster start and
-[Tongs](https://anvil.happydwarf.dev/plugins/tongs/) for the widget tree. The precision corpus is
-captured with Tongs. Etch is a project of the [Happy Dwarf Team](https://happydwarf.dev/).
+[Tongs](https://anvil.happydwarf.dev/plugins/tongs/) for the widget tree. Etch is a project of the
+[Happy Dwarf Team](https://happydwarf.dev/).
 
 ## License
 
