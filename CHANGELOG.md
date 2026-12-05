@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.15.1](https://github.com/happy-dwarf-team/etch/compare/v2.15.0...v2.15.1) (2026-12-05)
+
+
+### Build
+
+* **pins:** carry Tongs 0.38.0 ([#781](https://github.com/happy-dwarf-team/etch/issues/781)) ([0569f53](https://github.com/happy-dwarf-team/etch/commit/0569f538fce6f9259e217d19fca8443a975512d0))
+* **pins:** pin Anvil 1.28.0 ([#772](https://github.com/happy-dwarf-team/etch/issues/772)) ([5a2c4ec](https://github.com/happy-dwarf-team/etch/commit/5a2c4ec621d4d20384bec99fd855639786684f2e))
+
 ## [2.15.0](https://github.com/happy-dwarf-team/etch/compare/v2.14.0...v2.15.0) (2026-11-29)
 
 
