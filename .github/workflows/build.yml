@@ -44,14 +44,36 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
-      - name: Typecheck
-        run: pnpm typecheck
-
-      - name: Lint
-        run: pnpm lint
-
-      - name: Format
-        run: pnpm format:check
+      # Typecheck, lint and format at once: one after another they took about 100 s
+      # of the job (December 2026), and none writes what another reads. Each one's
+      # output is printed whole in its own group, and the step fails when any of
+      # them does. The unit tests run alone after them: vitest already uses every
+      # core, and beside the others a test ran past its 5 s timeout.
+      - name: Typecheck, lint, format
+        shell: pwsh
+        run: |
+          $checks = [ordered]@{ Typecheck = 'typecheck'; Lint = 'lint'; Format = 'format:check' }
+          $here = $PWD.Path
+          $jobs = foreach ($name in $checks.Keys) {
+            Start-ThreadJob -Name $name -ThrottleLimit 3 -ArgumentList $here, $checks[$name] -ScriptBlock {
+              param($dir, $script)
+              Set-Location $dir
+              $output = pnpm $script 2>&1 | Out-String
+              [pscustomobject]@{ Output = $output; Code = $LASTEXITCODE }
+            }
+          }
+          $failed = @()
+          foreach ($job in $jobs) {
+            $result = $job | Wait-Job | Receive-Job
+            Write-Host "::group::$($job.Name) (exit $($result.Code))"
+            Write-Host $result.Output
+            Write-Host '::endgroup::'
+            if ($result.Code -ne 0) {
+              $failed += $job.Name
+              Write-Host "::error::$($job.Name) failed (exit $($result.Code)): see its group above"
+            }
+          }
+          if ($failed) { throw "Failed: $($failed -join ', ')" }
 
       - name: Unit tests
         run: pnpm test:unit
