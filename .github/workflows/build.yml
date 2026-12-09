@@ -44,17 +44,18 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
-      # Typecheck, lint, format and the unit tests at once: one after another they
-      # took about 140 s of the job (December 2026), and none writes what another
-      # reads. Each one's output is printed whole in its own group, and the step
-      # fails when any of them does.
-      - name: Typecheck, lint, format, unit tests
+      # Typecheck, lint and format at once: one after another they took about 100 s
+      # of the job (December 2026), and none writes what another reads. Each one's
+      # output is printed whole in its own group, and the step fails when any of
+      # them does. The unit tests run alone after them: vitest already uses every
+      # core, and beside the others a test ran past its 5 s timeout.
+      - name: Typecheck, lint, format
         shell: pwsh
         run: |
-          $checks = [ordered]@{ Typecheck = 'typecheck'; Lint = 'lint'; Format = 'format:check'; 'Unit tests' = 'test:unit' }
+          $checks = [ordered]@{ Typecheck = 'typecheck'; Lint = 'lint'; Format = 'format:check' }
           $here = $PWD.Path
           $jobs = foreach ($name in $checks.Keys) {
-            Start-ThreadJob -Name $name -ThrottleLimit 4 -ArgumentList $here, $checks[$name] -ScriptBlock {
+            Start-ThreadJob -Name $name -ThrottleLimit 3 -ArgumentList $here, $checks[$name] -ScriptBlock {
               param($dir, $script)
               Set-Location $dir
               $output = pnpm $script 2>&1 | Out-String
@@ -73,6 +74,9 @@ jobs:
             }
           }
           if ($failed) { throw "Failed: $($failed -join ', ')" }
+
+      - name: Unit tests
+        run: pnpm test:unit
 
       # The headless Chromium the renderer and compare tests run in, cached per Playwright
       # version: its download host has failed runs before (ENOTFOUND), and a hit skips it.
