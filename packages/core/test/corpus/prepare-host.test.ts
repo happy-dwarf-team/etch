@@ -28,6 +28,10 @@ const ARCHIVE_FILES: Record<string, string> = {
   'anvil/anvil/anvil.toml': 'disabled_plugins = []\n',
   'tongs/tongs/tongs.dll': 'the pinned tongs',
   'tongs/tongs/plugin.toml': 'id = "tongs"\n',
+  'tongs/SHA256SUMS.txt': 'the sums inside the Tongs archive',
+  'bellows/bellows/bellows.dll': 'the newest bellows',
+  'bellows/bellows/plugin.toml': 'id = "bellows"\n',
+  'bellows/SHA256SUMS.txt': 'the sums inside the Bellows archive',
 };
 
 const sha = (bytes: Buffer): string => createHash('sha256').update(bytes).digest('hex');
@@ -64,16 +68,27 @@ describe.runIf(process.platform === 'win32')(
       );
       const zips = join(root, 'zips');
       await mkdir(zips);
-      for (const name of ['anvil', 'tongs']) {
-        pwsh([
-          '-Command',
-          `Compress-Archive -Path '${join(root, 'src', name, '*')}' -DestinationPath '${join(zips, `${name}.zip`)}'`,
-        ]);
-      }
-      const sums = ['anvil', 'tongs']
+      const names = ['anvil', 'tongs', 'bellows'];
+      // One PowerShell for all: each start costs a good part of a second, more on a busy machine.
+      pwsh([
+        '-Command',
+        names
+          .map(
+            (n) =>
+              `Compress-Archive -Path '${join(root, 'src', n, '*')}' -DestinationPath '${join(zips, `${n}.zip`)}'`,
+          )
+          .join('; '),
+      ]);
+      const sums = names
         .map((n) => `${sha(readFileSync(join(zips, `${n}.zip`)))}  ${n}.zip`)
         .join('\n');
       await writeFile(join(zips, 'SHA256SUMS.txt'), `${sums}\n`);
+
+      // The lab's answer for a Prepare without -BellowsZip.
+      await writeFile(
+        join(lib, 'LabBellows.psm1'),
+        `function Get-LabStableBellows { [pscustomobject]@{ Zip = '${join(zips, 'bellows.zip')}' } }\n`,
+      );
 
       const steam = join(root, 'steam');
       const before = Object.keys(STEAM_FILES).map((p) => readFileSync(join(steam, p), 'utf8'));
@@ -108,6 +123,9 @@ describe.runIf(process.platform === 'win32')(
       expect(readFileSync(join(copy, 'anvil', 'plugins', 'tongs', 'tongs.dll'), 'utf8')).toBe(
         'the pinned tongs',
       );
+      expect(readFileSync(join(copy, 'anvil', 'plugins', 'bellows', 'bellows.dll'), 'utf8')).toBe(
+        'the newest bellows',
+      );
       expect(() => lstatSync(join(copy, 'anvil', 'plugins', 'anvil-game'))).toThrow();
       // The game's own folders are junctions to the Steam folder.
       expect(realpathSync.native(join(copy, 'map'))).toBe(join(steam, 'map'));
@@ -116,9 +134,13 @@ describe.runIf(process.platform === 'win32')(
         before,
       );
       const host = JSON.parse(readFileSync(join(hostDir, 'host.json'), 'utf8')) as {
+        archives: { bellows: { sha256: string } };
         hashes: { versionDll: string };
       };
+      expect(host.archives.bellows.sha256).toBe(
+        sha(readFileSync(join(zips, 'bellows.zip'))).toUpperCase(),
+      );
       expect(host.hashes.versionDll).toBe(sha(Buffer.from('the pinned anvil')).toUpperCase());
-    });
+    }, 30_000);
   },
 );

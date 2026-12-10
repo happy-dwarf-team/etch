@@ -306,7 +306,7 @@ whose game lock passes to child processes through `EU4LAB_GAME_LOCK_TOKEN`
 another session's).
 
 1. **Capture host install**, once: a junction copy of the Steam game with the
-   Anvil and Tongs releases. Download `anvil-windows-x64.zip` and
+   Anvil, Tongs and Bellows releases. Download `anvil-windows-x64.zip` and
    `tongs-windows-x64.zip` of the pinned releases (Tongs: the manifest's
    version), each with its `SHA256SUMS.txt` in the same folder, then:
 
@@ -315,10 +315,16 @@ another session's).
      -AnvilZip <anvil zip> -TongsZip <tongs zip>
    ```
 
+   Bellows is its newest stable release, which the lab's `LabBellows.psm1`
+   fetches (`-BellowsZip <zip>` takes another): captures run with it as most
+   players' games do, and a start is shorter. The install keeps the release it
+   was prepared with, and `host.json` names its hash; for a newer one remove the
+   install and prepare again.
+
    Prepare leaves an Anvil installed in the Steam folder (whatever the Anvil
    archive has at its top: `anvil`, `version.dll`, `AnvilManager.exe`; the
    player's or a lab script's run) out of the copy, which
-   gets its own from the archive, so the Steam folder is only read. It checks both
+   gets its own from the archive, so the Steam folder is only read. It checks the
    archives against their sums, turns Tongs on with
    `input = true` (game calls stay off by default), turns `anvil-overlay` off (its
    notifications would be in the screenshots), and writes `host.json` with
