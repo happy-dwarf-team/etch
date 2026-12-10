@@ -1,8 +1,10 @@
 [CmdletBinding()]
 param(
     # Prepare: build the capture host install in -HostDir: a junction copy of the Steam game with
-    #   the pinned Anvil and Tongs releases (zips checked against the SHA256SUMS.txt next to them),
-    #   Tongs set to input = true (its game calls stay off by default), and host.json with every hash.
+    #   the pinned Anvil and Tongs releases and Bellows, which a capture's game runs with as most
+    #   players' games do: -BellowsZip, or without it the newest stable release, which the lab
+    #   fetches (zips checked against the SHA256SUMS.txt next to them), Tongs set to input = true
+    #   (its game calls stay off by default), and host.json with every hash.
     # Check: the lab's preflight for one start (Process Lasso rule, both eu4.exe hashes, no game
     #   running, the copy's own `anvil` folder (an Anvil in the Steam folder does not reach it),
     #   the junctions, the plugin hashes).
@@ -28,6 +30,7 @@ param(
     [Parameter(Mandatory)][string]$HostDir,
     [string]$AnvilZip,
     [string]$TongsZip,
+    [string]$BellowsZip,
     [string]$ProfileDir,
     [ValidatePattern('^[A-Za-z0-9_.-]+\.eu4$')][string]$Save,
     [string]$Record,
@@ -160,6 +163,13 @@ switch ($Action) {
         if (Test-Path -LiteralPath $HostDir) { throw "$HostDir exists; remove it first to prepare again" }
         $anvilSha = Assert-Archive $AnvilZip
         $tongsSha = Assert-Archive $TongsZip
+        if (-not $BellowsZip) {
+            $labBellows = Join-Path $Lab 'scripts\lib\LabBellows.psm1'
+            if (-not (Test-Path -LiteralPath $labBellows)) { throw "-BellowsZip is required: this lab has no $labBellows to fetch the newest release" }
+            Import-Module $labBellows -Force
+            $BellowsZip = (Get-LabStableBellows).Zip
+        }
+        $bellowsSha = Assert-Archive $BellowsZip
         Assert-LabPreflight | Out-Null
         New-Item -ItemType Directory $copy, (Join-Path $HostDir 'profiles') | Out-Null
         # An Anvil the player installed in the Steam folder (`anvil`, version.dll, AnvilManager.exe:
@@ -179,7 +189,17 @@ switch ($Action) {
             Copy-Item -LiteralPath $f.FullName (Join-Path $copy $f.Name)
         }
         Expand-Archive -LiteralPath $AnvilZip -DestinationPath $copy
-        Expand-Archive -LiteralPath $TongsZip -DestinationPath (Join-Path $copy 'anvil\plugins')
+        # Both archives have a SHA256SUMS.txt of their own files at the top, so -Force.
+        foreach ($plugin in $TongsZip, $BellowsZip) {
+            Expand-Archive -LiteralPath $plugin -DestinationPath (Join-Path $copy 'anvil\plugins') -Force
+        }
+        # An Anvil older than Bellows asks for would leave it out with a line in anvil.log only.
+        $needs = Select-String (Join-Path $copy 'anvil\plugins\bellows\plugin.toml') -Pattern '^\s*anvil\s*=\s*">=\s*([0-9.]+)"' | Select-Object -First 1
+        if ($needs) {
+            $anvil = (Get-Item -LiteralPath (Join-Path $copy 'version.dll')).VersionInfo.ProductVersion
+            $least = $needs.Matches[0].Groups[1].Value
+            if ([version]$anvil -lt [version]$least) { throw "This Bellows needs Anvil $least or later, the archive has $anvil" }
+        }
         # anvil-overlay draws notifications over the game, which would end up in the screenshots.
         $anvilToml = Join-Path $copy 'anvil\anvil.toml'
         $toml = [IO.File]::ReadAllText($anvilToml)
@@ -193,7 +213,8 @@ switch ($Action) {
         $hostInfo = [ordered]@{
             created = (Get-Date).ToUniversalTime().ToString('o')
             archives = [ordered]@{ anvil = [ordered]@{ file = (Split-Path -Leaf $AnvilZip); sha256 = $anvilSha }
-                tongs = [ordered]@{ file = (Split-Path -Leaf $TongsZip); sha256 = $tongsSha } }
+                tongs = [ordered]@{ file = (Split-Path -Leaf $TongsZip); sha256 = $tongsSha }
+                bellows = [ordered]@{ file = (Split-Path -Leaf $BellowsZip); sha256 = $bellowsSha } }
             hashes = Get-HostHashes
         }
         $hostInfo | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $hostFile -Encoding utf8NoBOM
