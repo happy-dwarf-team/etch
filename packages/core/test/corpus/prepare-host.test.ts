@@ -68,13 +68,18 @@ describe.runIf(process.platform === 'win32')(
       );
       const zips = join(root, 'zips');
       await mkdir(zips);
-      for (const name of ['anvil', 'tongs', 'bellows']) {
-        pwsh([
-          '-Command',
-          `Compress-Archive -Path '${join(root, 'src', name, '*')}' -DestinationPath '${join(zips, `${name}.zip`)}'`,
-        ]);
-      }
-      const sums = ['anvil', 'tongs', 'bellows']
+      const names = ['anvil', 'tongs', 'bellows'];
+      // One PowerShell for all: each start costs a good part of a second, more on a busy machine.
+      pwsh([
+        '-Command',
+        names
+          .map(
+            (n) =>
+              `Compress-Archive -Path '${join(root, 'src', n, '*')}' -DestinationPath '${join(zips, `${n}.zip`)}'`,
+          )
+          .join('; '),
+      ]);
+      const sums = names
         .map((n) => `${sha(readFileSync(join(zips, `${n}.zip`)))}  ${n}.zip`)
         .join('\n');
       await writeFile(join(zips, 'SHA256SUMS.txt'), `${sums}\n`);
@@ -136,6 +141,6 @@ describe.runIf(process.platform === 'win32')(
         sha(readFileSync(join(zips, 'bellows.zip'))).toUpperCase(),
       );
       expect(host.hashes.versionDll).toBe(sha(Buffer.from('the pinned anvil')).toUpperCase());
-    });
+    }, 30_000);
   },
 );
