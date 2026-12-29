@@ -90,6 +90,18 @@ export const PINNED_TOP_LEVEL = ['version.dll', 'anvil'] as const;
 const PLUGINS_FOLDER = 'anvil/plugins/';
 
 /**
+ * Anvil's version folders (Anvil 1.29 and later): the core and its own plugins, one folder per
+ * version. Cleaned like the plugins folder, so that only the pinned version is there.
+ */
+const VERSIONS_FOLDER = 'anvil/versions/';
+
+/**
+ * The version Anvil's loader starts. Written before every start: the loader keeps the version an
+ * earlier start wrote here, so after a pin change it would look for the old one first.
+ */
+const CURRENT_VERSION = 'anvil/versions/current.toml';
+
+/**
  * Where Anvil keeps the values of Tongs' settings that differ from its defaults. The live game
  * loads Tongs for its in-process service `tongs.ui` only, with `enabled = false` (spec section
  * 6), so the file is removed before every start and Tongs' defaults apply: no pipe, no input, no
@@ -295,8 +307,8 @@ export async function copySize(gameFolder: string): Promise<number> {
  * Creates the private install if it is missing and brings it up to date before a start: refuses
  * an `eu4.exe` other than the pinned build; links every folder of the game and copies its top-level
  * files; checks every pinned file's hash, installs it again from the VSIX when it differs and
- * removes any other file from the plugins folder; removes Tongs' settings, so that it opens no
- * pipe; writes the private profile's descriptors and `dlc_load.json` (all owned DLC on); and copies
+ * removes any other file from the plugins folder and Anvil's version folders, whose
+ * `current.toml` names the pinned version; removes Tongs' settings, so that it opens no pipe; writes the private profile's descriptors and `dlc_load.json` (all owned DLC on); and copies
  * the player's settings files (spec section 6). Never writes outside the install.
  */
 export async function prepareInstall(options: PrepareOptions): Promise<PreparedInstall> {
@@ -500,14 +512,33 @@ async function installPinned(
     }
     restored.push(file.path);
   }
-  // A plugin the manifest does not list would load into the live game: nothing else stays there.
-  const plugins = join(layout.game, ...PLUGINS_FOLDER.split('/'));
-  for (const path of await listTree(plugins)) {
-    const relative = `${PLUGINS_FOLDER}${path}`;
-    if (!listed.has(relative.toLowerCase())) await removeTree(join(plugins, path), layout.root);
+  // A plugin the manifest does not list would load into the live game, and another Anvil version
+  // could start instead of the pinned one: nothing else stays in either folder.
+  for (const cleaned of [PLUGINS_FOLDER, VERSIONS_FOLDER]) {
+    const folder = join(layout.game, ...cleaned.split('/'));
+    for (const path of await listTree(folder)) {
+      const relative = `${cleaned}${path}`;
+      if (!listed.has(relative.toLowerCase())) await removeTree(join(folder, path), layout.root);
+    }
+    await removeEmptyFolders(folder, layout.root);
   }
-  await removeEmptyFolders(plugins, layout.root);
+  const version = anvilVersion(manifest);
+  if (version !== undefined) {
+    await writeFile(
+      join(layout.game, ...CURRENT_VERSION.split('/')),
+      `schema = 1\ncurrent = "${version}"\n`,
+    );
+  }
   return restored;
+}
+
+/** The Anvil version folder the manifest installs, by its name; `undefined` before Anvil 1.29. */
+function anvilVersion(manifest: GameManifest): string | undefined {
+  for (const { path } of manifest.files) {
+    const name = /^anvil\/versions\/([0-9A-Za-z.+-]+)\/anvil_core\.dll$/.exec(path)?.[1];
+    if (name !== undefined) return name;
+  }
+  return undefined;
 }
 
 /** Creates the folders down to `folder` and refuses any that is a link out of the install. */

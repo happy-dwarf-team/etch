@@ -25,15 +25,21 @@ JSON; unknown fields are errors. Hashes are uppercase hexadecimal SHA-256.
 | `url` | the release asset, `https://github.com/happy-dwarf-team/<repo>/releases/download/<tag>/<asset>.zip` |
 | `sha256` | the asset's SHA-256, as `gh release view <tag> --repo happy-dwarf-team/<repo> --json assets` shows it in `digest` |
 | `into` | the folder of the game folder the archive's paths go under, ending in `/`; left out for the game folder itself |
-| `files` | the archive paths taken; a path ending in `/` takes every file under it. Each file is copied byte for byte |
+| `files` | the archive paths taken; a path ending in `/` takes every file under it. Each file is copied byte for byte, except Anvil's `manifest.txt` (below) |
 | `licenses` | `component`, `spdx` and `file` (an archive path among the files taken) of the build itself, first, and of each component compiled into it |
 
 Only what the live game loads is taken, with its licence texts: from Anvil
-`version.dll`, `anvil/anvil.toml`, `anvil-game`, `anvil-map` and `anvil-script`,
-but not `anvil-overlay` (its notices would be drawn into the captures),
-`anvil-inspector` and `anvil-log-throttle` (both need the overlay),
-`AnvilManager.exe` or the example plugins, and so not the licences of Dear
-ImGui and miniz, which only those contain. From Bellows its whole plugin folder, which goes to
+`version.dll` (its loader), `anvil/anvil.toml`, and from its version folder
+`anvil/versions/<version>/` the core, `anvil-game`, `anvil-map` and `anvil-script`,
+but not `anvil-overlay` (its notices would be drawn into the captures, and it
+holds a font under the OFL, which ADR 0004 does not list), the plugins that
+work with it (`anvil-inspector`, `anvil-log-throttle`, `anvil-model-reload`,
+`anvil-script-profiler`), `anvil-update` (the private install changes only
+with a pin), `anvil-crash.exe` (without it Anvil writes a crash's minidump
+from the game's process, as before 1.29) or `AnvilManager.exe`, and so not the
+licences of Dear ImGui, miniz and the font, which only those contain. Anvil's
+loader starts a version only when every file its `manifest.txt` lists is there,
+so packaging cuts that list to the files taken. From Bellows its whole plugin folder, which goes to
 `anvil/plugins/bellows/`. From Tongs its plugin folder without `include/`
 (the headers of `tongs.ui` and `tongs.navigation`, which Etch's plugin
 vendors), to `anvil/plugins/tongs/`: the live game loads Tongs for those
@@ -53,7 +59,9 @@ of the `windows` job:
    its SHA-256 is the pinned one.
 3. It takes the `files`, and fails when one is missing from the archive, when
    a licence text does not read as its `spdx`, or when a file that looks like
-   a licence is taken but not declared.
+   a licence is taken but not declared. It cuts Anvil's `manifest.txt` to the
+   files taken, and fails when one of them is not listed there with its size
+   and SHA-256.
 4. Once `plugin/CMakeLists.txt` exists, it requires the plugin's build at
    `plugin/dist/etch/` (its `plugin.toml`, entry DLL and the rest of the
    Anvil plugin folder) and takes it whole for `anvil/plugins/etch/`.
@@ -81,5 +89,6 @@ A pinned build changes only through a hand-written `build(deps)` pull request
 `sha256` together, check the new release's licence files and its archive
 layout against `files` and `licenses`, run `pnpm pins` (or `pnpm pins:check`
 without a plugin build; the `windows` job runs the full check), and say in the pull
-request what changed in the notices. A new Anvil release also means building
+request what changed in the notices. Anvil's paths carry its version
+(`anvil/versions/<version>/`), so they change with its `tag`. A new Anvil release also means building
 the plugin against that release's SDK.

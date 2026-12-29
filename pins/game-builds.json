@@ -8,47 +8,53 @@
     {
       "id": "anvil",
       "name": "Anvil",
-      "tag": "v1.28.0",
-      "url": "https://github.com/happy-dwarf-team/anvil/releases/download/v1.28.0/anvil-windows-x64.zip",
-      "sha256": "21886F7253828E92DCFD7D3399B3F0BD7F313AF9D9ED848D085C5A2267FEB724",
+      "tag": "v1.29.0",
+      "url": "https://github.com/happy-dwarf-team/anvil/releases/download/v1.29.0/anvil-windows-x64.zip",
+      "sha256": "1535E432C31CEBF5FA9073D62EFCCF23ACD82A9D4756AB176E0137E8BC441277",
       "files": [
         "version.dll",
         "anvil/anvil.toml",
-        "anvil/plugins/anvil-game/",
-        "anvil/plugins/anvil-map/",
-        "anvil/plugins/anvil-script/",
-        "anvil/docs/LICENSE",
-        "anvil/docs/third-party/safetyhook-LICENSE.txt",
-        "anvil/docs/third-party/zydis-LICENSE.txt",
-        "anvil/docs/third-party/zycore-LICENSE.txt",
-        "anvil/docs/third-party/tomlplusplus-LICENSE.txt"
+        "anvil/versions/1.29.0/manifest.txt",
+        "anvil/versions/1.29.0/anvil_core.dll",
+        "anvil/versions/1.29.0/plugins/anvil-game/",
+        "anvil/versions/1.29.0/plugins/anvil-map/",
+        "anvil/versions/1.29.0/plugins/anvil-script/",
+        "anvil/versions/1.29.0/docs/LICENSE",
+        "anvil/versions/1.29.0/docs/third-party/safetyhook-LICENSE.txt",
+        "anvil/versions/1.29.0/docs/third-party/zydis-LICENSE.txt",
+        "anvil/versions/1.29.0/docs/third-party/zycore-LICENSE.txt",
+        "anvil/versions/1.29.0/docs/third-party/tomlplusplus-LICENSE.txt"
       ],
       "licenses": [
-        { "component": "Anvil", "spdx": "MIT", "file": "anvil/docs/LICENSE" },
+        { "component": "Anvil", "spdx": "MIT", "file": "anvil/versions/1.29.0/docs/LICENSE" },
         {
           "component": "SafetyHook",
           "spdx": "BSL-1.0",
-          "file": "anvil/docs/third-party/safetyhook-LICENSE.txt"
+          "file": "anvil/versions/1.29.0/docs/third-party/safetyhook-LICENSE.txt"
         },
-        { "component": "Zydis", "spdx": "MIT", "file": "anvil/docs/third-party/zydis-LICENSE.txt" },
+        {
+          "component": "Zydis",
+          "spdx": "MIT",
+          "file": "anvil/versions/1.29.0/docs/third-party/zydis-LICENSE.txt"
+        },
         {
           "component": "Zycore",
           "spdx": "MIT",
-          "file": "anvil/docs/third-party/zycore-LICENSE.txt"
+          "file": "anvil/versions/1.29.0/docs/third-party/zycore-LICENSE.txt"
         },
         {
           "component": "toml++",
           "spdx": "MIT",
-          "file": "anvil/docs/third-party/tomlplusplus-LICENSE.txt"
+          "file": "anvil/versions/1.29.0/docs/third-party/tomlplusplus-LICENSE.txt"
         }
       ]
     },
     {
       "id": "bellows",
       "name": "Bellows",
-      "tag": "v2.2.0",
-      "url": "https://github.com/happy-dwarf-team/bellows/releases/download/v2.2.0/bellows-windows-x64.zip",
-      "sha256": "B1F4CE61ED079983F7F5F0FA043967B5AFDB329B12E589F220E11D0C96741A30",
+      "tag": "v3.0.1",
+      "url": "https://github.com/happy-dwarf-team/bellows/releases/download/v3.0.1/bellows-windows-x64.zip",
+      "sha256": "68196C81ABA1B41FC53B4F4EC857DC7845EAD374DAF74D87C5270D51E1984729",
       "into": "anvil/plugins/",
       "files": ["bellows/"],
       "licenses": [
@@ -63,7 +69,12 @@
           "spdx": "MIT",
           "file": "bellows/third-party/tomlplusplus-LICENSE.txt"
         },
-        { "component": "zlib", "spdx": "Zlib", "file": "bellows/third-party/zlib-LICENSE.txt" }
+        { "component": "zlib", "spdx": "Zlib", "file": "bellows/third-party/zlib-LICENSE.txt" },
+        {
+          "component": "libdeflate",
+          "spdx": "MIT",
+          "file": "bellows/third-party/libdeflate-LICENSE.txt"
+        }
       ]
     },
     {

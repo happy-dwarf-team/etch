@@ -298,12 +298,65 @@ export function takeFiles(
       problems.push(`${build.id}: "${path}" looks like a licence but is not in licenses`);
     }
   }
+  for (const [path, data] of taken) {
+    const folder = ANVIL_VERSION_MANIFEST.exec(path)?.[1];
+    if (folder === undefined) continue;
+    const cut = cutVersionManifest(data.toString('utf8'), folder, taken);
+    taken.set(path, Buffer.from(cut.text));
+    problems.push(...cut.problems.map((problem) => `${build.id}: ${problem}`));
+  }
   const files = [...taken].map(([path, data]) => ({
     path: `${build.into ?? ''}${path}`,
     build: build.id,
     data,
   }));
   return { files, problems };
+}
+
+/** The file list of an Anvil version folder (Anvil 1.29 and later) and the folder it is in. */
+const ANVIL_VERSION_MANIFEST = /^(anvil\/versions\/[^/]+\/)manifest\.txt$/;
+
+/**
+ * An Anvil version folder's `manifest.txt` cut to the files taken from the folder. Anvil's
+ * loader starts a version only when every file its manifest lists is there, and Etch takes a part of
+ * the folder, so this is the one file that is not copied byte for byte. A file taken that the
+ * manifest does not list, or lists with another size or hash, is a problem.
+ */
+function cutVersionManifest(
+  text: string,
+  folder: string,
+  taken: ReadonlyMap<string, Buffer>,
+): { text: string; problems: string[] } {
+  const problems: string[] = [];
+  const kept: string[] = [];
+  const listed = new Set<string>();
+  const lines = text.split(/\r?\n/).filter((line) => line !== '');
+  if (lines[0] !== 'anvil-manifest 1') {
+    problems.push(`"${folder}manifest.txt" is not an Anvil manifest of version 1`);
+  }
+  for (const line of lines) {
+    const file = /^file ([0-9a-f]{64}) (\d+) (.+)$/.exec(line);
+    if (file === null) {
+      if (line.startsWith('file '))
+        problems.push(`"${folder}manifest.txt" has a bad line: ${line}`);
+      kept.push(line);
+      continue;
+    }
+    const path = `${folder}${file[3] ?? ''}`;
+    const data = taken.get(path);
+    if (data === undefined) continue;
+    listed.add(path);
+    kept.push(line);
+    if (data.length !== Number(file[2]) || sha256Of(data) !== file[1]?.toUpperCase()) {
+      problems.push(`"${path}" is not the file its manifest.txt lists`);
+    }
+  }
+  for (const path of taken.keys()) {
+    if (path.startsWith(folder) && path !== `${folder}manifest.txt` && !listed.has(path)) {
+      problems.push(`"${path}" is not in its manifest.txt`);
+    }
+  }
+  return { text: `${kept.join('\n')}\n`, problems };
 }
 
 function isLicenseFile(path: string): boolean {
@@ -403,7 +456,8 @@ This file lists every component inside the Etch VSIX and its licence
 ${rows.join('\n')}
 
 The game-side builds under \`game/\` are copied byte for byte from their
-releases; \`game/manifest.json\` lists each file with its SHA-256. The
+releases, except Anvil's own file list (\`manifest.txt\`), which is cut to the files
+taken; \`game/manifest.json\` lists each file with its SHA-256. The
 extension's bundles contain no third-party code: Etch has no runtime
 dependencies, and the build tools (esbuild, TypeScript, \`@vscode/vsce\`) are
 not shipped. No game asset is packaged; Etch reads the game's files from the
