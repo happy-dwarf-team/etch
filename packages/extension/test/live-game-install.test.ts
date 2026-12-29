@@ -297,6 +297,34 @@ describe('prepareInstall', () => {
     ).toBe('pick_mode_key = "Ctrl+Shift+E"\n');
   });
 
+  it('leaves only the pinned Anvil version and names it for the loader', async () => {
+    const versions = join(layout.game, 'anvil', 'versions');
+    const pin = async (version: string) => {
+      const files = {
+        ...PINNED,
+        [`anvil/versions/${version}/anvil_core.dll`]: `core ${version}`,
+        [`anvil/versions/${version}/manifest.txt`]: `version ${version}`,
+      };
+      await addFiles(builds, files);
+      await writeFile(join(builds, 'manifest.json'), JSON.stringify(manifest(EXE, files)));
+      await prepare();
+    };
+    await pin('1.29.0');
+    expect(await readFile(join(versions, 'current.toml'), 'utf8')).toBe(
+      'schema = 1\ncurrent = "1.29.0"\n',
+    );
+    // What Anvil's loader and core write at a start, then a pin of a newer version.
+    await writeFile(
+      join(versions, 'current.toml'),
+      'schema = 1\ncurrent = "1.29.0"\npending = true\npending_starts = 2\n',
+    );
+    await pin('1.30.0');
+    expect((await readdir(versions)).sort()).toEqual(['1.30.0', 'current.toml']);
+    expect(await readFile(join(versions, 'current.toml'), 'utf8')).toBe(
+      'schema = 1\ncurrent = "1.30.0"\n',
+    );
+  });
+
   it('refuses a pinned file of the VSIX that does not match the manifest', async () => {
     await writeFile(join(builds, 'anvil', 'plugins', 'bellows', 'bellows.dll'), 'damaged');
     await expect(prepare()).rejects.toMatchObject({ code: 'damaged-builds' });

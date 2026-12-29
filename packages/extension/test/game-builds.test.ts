@@ -8,6 +8,7 @@ import {
   parsePins,
   readZip,
   renderNotices,
+  sha256Of,
   takeFiles,
   type GameBuildPins,
   type PinnedBuild,
@@ -159,6 +160,44 @@ describe('takeFiles', () => {
     expect(files.map((f) => [f.path, f.build, f.data.toString()])).toEqual([
       ['anvil/plugins/bellows/LICENSE', 'bellows', MIT],
       ['anvil/plugins/bellows/bellows.dll', 'bellows', 'dll'],
+    ]);
+  });
+
+  it("cuts Anvil's manifest.txt to the files taken from the version folder", () => {
+    const folder = 'anvil/versions/1.29.0/';
+    const line = (path: string, data: string) =>
+      `file ${sha256Of(Buffer.from(data)).toLowerCase()} ${String(data.length)} ${path}\n`;
+    const head = 'anvil-manifest 1\nversion 1.29.0\nloader_abi 1\ncore_min_loader_abi 1\n';
+    const core = line('anvil_core.dll', 'core');
+    const license = line('docs/LICENSE', MIT);
+    const overlay = line('plugins/anvil-overlay/anvil_overlay.dll', 'overlay');
+    const anvil = build({
+      id: 'anvil',
+      into: '',
+      files: [`${folder}manifest.txt`, `${folder}anvil_core.dll`, `${folder}docs/LICENSE`],
+      licenses: [{ component: 'Anvil', spdx: 'MIT', file: `${folder}docs/LICENSE` }],
+    });
+    const take = (manifest: string) =>
+      takeFiles(
+        anvil,
+        archive({
+          [`${folder}manifest.txt`]: manifest,
+          [`${folder}anvil_core.dll`]: 'core',
+          [`${folder}docs/LICENSE`]: MIT,
+          [`${folder}plugins/anvil-overlay/anvil_overlay.dll`]: 'overlay',
+        }),
+      );
+    const { files, problems } = take(head + core + license + overlay);
+    expect(problems).toEqual([]);
+    expect(files.map((f) => f.path)).toEqual([
+      `${folder}manifest.txt`,
+      `${folder}anvil_core.dll`,
+      `${folder}docs/LICENSE`,
+    ]);
+    expect(files[0]?.data.toString()).toBe(head + core + license);
+    expect(take(head + line('anvil_core.dll', 'other')).problems).toEqual([
+      `anvil: "${folder}anvil_core.dll" is not the file its manifest.txt lists`,
+      `anvil: "${folder}docs/LICENSE" is not in its manifest.txt`,
     ]);
   });
 

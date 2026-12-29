@@ -40,7 +40,10 @@ other).
 
 It holds the pinned builds of Anvil (with `anvil-game`), Bellows, Tongs and
 Etch's plugin ([pins/README.md](../pins/README.md)); their hashes are checked
-before every start, and nothing else stays in `anvil/plugins/`.
+before every start, and nothing else stays in `anvil/plugins/`. From Anvil 1.29
+the core and Anvil's own plugins are in `anvil/versions/<version>/`: only the
+pinned version stays there, and the install writes `anvil/versions/current.toml`
+with its name, so Anvil's loader never starts one an earlier Etch installed.
 
 - **Tongs** is loaded for its in-process services only: `tongs.ui` and, from
   Tongs 0.24.0, `tongs.navigation` ("Reopening the view"). Before every
